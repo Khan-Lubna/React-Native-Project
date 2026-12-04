@@ -1,56 +1,91 @@
-# Welcome to your Expo app 👋
+# Panchhee Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+React Native (Expo) client for **Panchhee**, a buyer/seller local-services marketplace.
+This repository currently contains the **static UI pass** of the buyer product-listing
+screen.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Then open the app in Expo Go (scan the QR code), an Android emulator, or an iOS
+simulator. The app opens **directly on the first listing**; swipe **up/down** to
+move between the demo products/services.
 
-### Other setup steps
+## What is built
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- **Vertical full-screen feed** — every listing fills one page, so swiping
+  up/down moves between products like a reel feed.
+- Full-screen image **and video** carousel inside each listing, with paging,
+  dot indicators, and swipe support.
+- Double-tap the media to like (with heart animation + haptics).
+- Header with back button (on deep links), seller avatar/name.
+- Right-side actions: like, save, share (opens the native share sheet).
+- Caption with title, subtitle, price, expandable description, variant chips and
+  a details card (quantity, dimensions, SKU, duration, location, options,
+  delivery, rating).
+- Footer: Buy Now / Book Now, add-to-cart (products), and a contact sheet for
+  WhatsApp / phone / Instagram / Facebook / website links.
+- Two demo entries: a **product** and a **service** (so both footer variants can
+  be tested).
 
-## Learn more
+## Where to add images and videos
 
-To learn more about developing your project with Expo, look at the following resources:
+Everything is in **`src/data/demo-product.ts`**.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Remote URLs
 
-## Join the community
+Put URLs in the `images` array. The extension decides how it is rendered:
 
-Join our community of developers creating universal apps.
+- `.mp4`, `.webm`, `.ogg`, `.mov`, `.avi`, `.m4v` → video player
+- anything else → image
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Videos are sorted to the front automatically, matching the web carousel.
+
+### Local files bundled with the app
+
+- Images: `images: [require('../../assets/images/my-photo.jpg')]`
+- Videos: add an optional `videos` array:
+  `videos: [require('../../assets/videos/my-clip.mp4')]`
+
+The current demo uses a public sample video plus Picsum placeholder images, so
+the slider works immediately. Replace them with your own.
+
+## Project structure
+
+```
+src/
+  app/                         # Expo Router routes
+    _layout.tsx                # fonts, gesture root, safe-area provider, stack
+    index.tsx                  # vertical listing feed (opens first listing)
+    product/[uuid].tsx         # optional single-listing deep link
+  components/
+    product-listing/           # screen + subcomponents
+      ProductFeed.tsx          # vertical paging feed
+      media/                   # image slide, video slide, tap wrapper
+    ui/                        # AppButton, IconButton
+  constants/theme.ts           # brand colors, fonts, spacing, radius
+  data/demo-product.ts         # static demo data + media
+  hooks/use-product-interaction.ts
+  lib/
+    types/product.ts           # ProductListingData & friends
+    utils/                     # formatting, media, quantity helpers
+```
+
+## Checks
+
+```bash
+npx tsc --noEmit   # typecheck
+npx expo lint      # eslint
+```
+
+## Next steps
+
+- Replace `src/data/demo-product.ts` with API data (keep the `ProductFeed`
+  vertical list; it accepts any `ProductListingData[]`).
+- Wire the `onBuyNow` / `onAddToCart` / `onPressShop` callbacks in
+  `src/app/index.tsx` to real flows.
+- Add the checkout, cart, and auth screens.
